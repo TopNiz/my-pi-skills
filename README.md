@@ -128,10 +128,13 @@ The `.gitignore` excludes common secret and machine-local files:
 
 # Personal data — never commit
 email-authoring/contacts/
+/email-authoring/private/
 extract-text/.text_content/
 email-manager/instructions/
 email-manager/invoices/
 ```
+
+Store user-specific email templates and signatures in `email-authoring/private/`. New clones do not include these files.
 
 Before committing, it is still worth checking what Git will publish:
 

@@ -19,6 +19,7 @@
 
 # Personal data — never commit
 email-authoring/contacts/
+/email-authoring/private/
 extract-text/.text_content/
 email-manager/instructions/
 email-manager/invoices/

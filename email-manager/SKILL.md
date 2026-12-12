@@ -360,15 +360,15 @@ After presenting the categorized summary, offer to:
 
 For every email draft, reply, forward, or draft update, load **[email-authoring](../email-authoring/SKILL.md)** for layout and signature assembly only. Follow the user's instructions for wording and content.
 
-1. **Read the layout references:** `../email-authoring/references/EMAIL-TEMPLATES.md` and `../email-authoring/references/STYLE-GUIDE.md`. The latter now contains signatures and layout rules only.
+1. **Read the layout references:** `../email-authoring/references/EMAIL-TEMPLATES.md` and `../email-authoring/private/STYLE-GUIDE.md`. Keep user-specific templates and signatures in the gitignored `../email-authoring/private/` folder.
 2. **Always apply the sending account's own template:**
    - Use the verified sending account and the template mapping in the email-authoring skill. Do not put real mailbox addresses in shared documentation.
-   - For the configured Longhorn IP account, use `references/LONGHORNIP-EMAIL-TEMPLATE.html` and the Longhorn IP signature.
-   - For the configured Chain-IT account, use `references/CHAINIT-EMAIL-TEMPLATE.html` and the Chain-IT signature. Embed `references/chainit-web-logo.png` in the HTML related branch with `Content-ID: <chainit-web-logo>`.
+   - For the configured Longhorn IP account, use `../email-authoring/private/LONGHORNIP-EMAIL-TEMPLATE.html` and the Longhorn IP signature.
+   - For the configured Chain-IT account, use `../email-authoring/private/CHAINIT-EMAIL-TEMPLATE.html` and the Chain-IT signature. Embed `references/chainit-web-logo.png` in the HTML related branch with `Content-ID: <chainit-web-logo>`.
    - These defaults apply even to short replies without tables. Do not use a generic HTML fallback, another account's branding, or the Chain-IT signature configuration for Longhorn IP.
    - Read the selected HTML template in full. Only an explicit user layout request or the dedicated miXYtes context below overrides these defaults.
 3. **No expression-style system:** Do not read contact profiles, imitate sent messages, infer tone from contact categories, run style-learning scripts, or save expression profiles. Do not require alternative phrasings or a fixed greeting, language, or sign-off. Use the content and wording requested by the user.
-4. **Preserve dedicated miXYtes presentation:** For user-identified miXYtes emails, use `references/MIXYTES-EMAIL-TEMPLATE.html` and `references/MIXYTES-SIGNATURE.md`. Preserve the centered 600px top bar, logo, and linked inline SVG social icons, without the menu or phone button. The signature intentionally omits an email address.
+4. **Preserve dedicated miXYtes presentation:** For user-identified miXYtes emails, use `../email-authoring/private/MIXYTES-EMAIL-TEMPLATE.html` and `../email-authoring/private/MIXYTES-SIGNATURE.md`. Preserve the centered 600px top bar, logo, and linked inline SVG social icons, without the menu or phone button. The signature intentionally omits an email address.
    - Embed `references/miXYtes-logo.png` in the HTML `multipart/related` branch with `Content-ID: <miXYtes-logo>`.
    - Embed `references/mixytes-web-logo.png` in the same related branch with `Content-ID: <mixytes-web-logo>`.
    - Do not use remote images for these logos or attach them as ordinary files.

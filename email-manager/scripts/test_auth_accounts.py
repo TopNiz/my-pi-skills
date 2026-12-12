@@ -17,7 +17,7 @@ class AccountAuthTests(unittest.TestCase):
         for address in ("../other", "a@example.com/../../other", "not-an-email"):
             with self.subTest(address=address), self.assertRaises(auth.CredentialStoreError):
                 auth._account_token_file(address)
-        self.assertEqual(auth._normalize_account(" user@example.com "), "user@example.com")
+        self.assertEqual(auth._normalize_account(" Primary.User@Example.com "), "primary.user@example.com")
 
     def test_configured_default_wins_over_ssh_legacy_store(self):
         marker = MagicMock()

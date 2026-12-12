@@ -12,12 +12,15 @@ Use the user's requested wording and content. Do not rewrite content merely to f
 
 ## Required default templates
 
-Choose branding from the verified sending account, not the recipient, current workspace, or a default signature file.
+Choose branding from the verified sending account and its established private account settings. Do not choose branding from the recipient, current workspace, or a default signature file.
 
-| Sending account | Required default layout | Signature |
+| Configured sending identity | Required default layout | Signature |
 |---|---|---|
-| `user@example.com` | `../email-manager/references/LONGHORNIP-EMAIL-TEMPLATE.html` | Longhorn IP |
-| `user@example.com` | `../email-manager/references/CHAINIT-EMAIL-TEMPLATE.html` | Chain-IT |
+| Longhorn IP | `private/LONGHORNIP-EMAIL-TEMPLATE.html` | Longhorn IP |
+| Chain-IT | `private/CHAINIT-EMAIL-TEMPLATE.html` | Chain-IT |
+
+Store user-specific templates and signatures in `private/`, which Git ignores. If an approved template or signature is missing, ask the user for it before preparing the draft.
+For Chain-IT, match the verified sending address to the `email` field in `private/signature.json`. Keep real mailbox addresses in private settings, not in this skill.
 
 These defaults apply to every new email, reply, forward, and draft update, including short messages without tables.
 Do not substitute plain HTML, a generic layout, or the other account's branding.
@@ -29,7 +32,7 @@ For any other sending account or alias whose branding is not established, ask in
 Read these references before preparing an email:
 - The selected account's HTML template, in full.
 - `references/EMAIL-TEMPLATES.md`: layout and MIME assembly rules.
-- `references/STYLE-GUIDE.md`: layout-only signature reference, retained at this path for compatibility.
+- `private/STYLE-GUIDE.md`: private signature and layout reference.
 
 ## No expression-style system
 

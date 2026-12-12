@@ -1,6 +1,6 @@
 {
-  "_note": "Copy this to signature.json and fill in your real contact details.",
-  "_instructions": "cp signature.example.json signature.json && chmod 600 signature.json",
+  "_note": "Copy this to ../private/signature.json and fill in your real contact details there.",
+  "_instructions": "Create ../private with private permissions. Copy this example only if the destination does not exist.",
 
   "name": "Your Name",
   "title": "Your Title",

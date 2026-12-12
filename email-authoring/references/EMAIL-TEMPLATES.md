@@ -2,12 +2,14 @@
 
 ## Required defaults for every email
 
-Select the template from the verified sending account before creating or updating a draft:
+Before creating or updating a draft, match the verified sending account to its configured identity. Use the private account settings described in [the email-authoring skill](../SKILL.md).
 
-| Sending account | HTML template, relative to this reference |
+| Configured sending identity | HTML template, relative to this reference |
 |---|---|
-| `user@example.com` | `../../email-manager/references/LONGHORNIP-EMAIL-TEMPLATE.html` |
-| `user@example.com` | `../../email-manager/references/CHAINIT-EMAIL-TEMPLATE.html` |
+| Longhorn IP | `../private/LONGHORNIP-EMAIL-TEMPLATE.html` |
+| Chain-IT | `../private/CHAINIT-EMAIL-TEMPLATE.html` |
+
+Keep actual templates and signatures in the gitignored `../private/` folder. This repository does not supply user-specific files on a fresh clone.
 
 These defaults apply to new messages, replies, forwards, and short emails without tables. Do not use an unbranded fallback or select branding from the recipient. Explicit user requests for another layout take priority. The dedicated miXYtes layout remains available for user-identified miXYtes messages.
 
@@ -17,7 +19,7 @@ These defaults apply to new messages, replies, forwards, and short emails withou
 2. Fill its placeholders. Escape text values with an HTML escaping function. Only `CONTENT_HTML` and `SIGNATURE_HTML` accept trusted HTML.
 3. Keep the template's logo, colors, dimensions, spacing, header, and footer. Do not replace one account's brand with the other's.
 4. Insert only the content requested by the user. Paragraphs and lists are sufficient for short messages. Do not add explanations, requests, or sections merely to fill the layout.
-5. Use the account-specific signature in `STYLE-GUIDE.md`. Do not insert Chain-IT contact details into a Longhorn IP email.
+5. Use the account-specific signature in `../private/STYLE-GUIDE.md`. Do not insert Chain-IT contact details into a Longhorn IP email.
 6. Use inline styles for essential formatting. Media queries can supplement them.
 7. Verify that no unresolved placeholders remain in the assembled HTML.
 
