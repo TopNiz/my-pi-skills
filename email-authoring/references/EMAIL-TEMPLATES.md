@@ -9,7 +9,7 @@ Before creating or updating a draft, match the verified sending account to its c
 | Longhorn IP | `../private/LONGHORNIP-EMAIL-TEMPLATE.html` |
 | Chain-IT | `../private/CHAINIT-EMAIL-TEMPLATE.html` |
 
-Keep actual templates and signatures in the gitignored `../private/` folder. This repository does not supply user-specific files on a fresh clone.
+Keep actual templates, signatures, and branding images in the gitignored `../private/` folder. This repository does not supply user-specific files on a fresh clone.
 
 These defaults apply to new messages, replies, forwards, and short emails without tables. Do not use an unbranded fallback or select branding from the recipient. Explicit user requests for another layout take priority. The dedicated miXYtes layout remains available for user-identified miXYtes messages.
 
@@ -49,7 +49,7 @@ Use real data tables only when the content needs them. Use column headers with `
 ## Logos and MIME structure
 
 - Longhorn IP: preserve the existing remote logo URL in its template. Do not silently replace it with another image. Remote-image display depends on the recipient's email settings.
-- Chain-IT: embed `../../email-manager/references/chainit-web-logo.png` in the HTML `multipart/related` branch with `Content-ID: <chainit-web-logo>` and inline disposition. The HTML uses `cid:chainit-web-logo`. Do not attach it as a regular file.
+- Chain-IT: embed `../private/chainit-web-logo.png` in the HTML `multipart/related` branch with `Content-ID: <chainit-web-logo>` and inline disposition. The HTML uses `cid:chainit-web-logo`. Do not attach it as a regular file.
 - Include both plain text and HTML in `multipart/alternative`. The plain-text fallback must contain the same message content and signature, without HTML markup.
 - If files are attached, use an outer `multipart/mixed` and preserve all attachments during updates.
 - Check saved MIME and image references after Gmail draft creation or update. A successful API response alone does not establish layout fidelity.

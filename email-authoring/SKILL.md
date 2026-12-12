@@ -19,7 +19,7 @@ Choose branding from the verified sending account and its established private ac
 | Longhorn IP | `private/LONGHORNIP-EMAIL-TEMPLATE.html` | Longhorn IP |
 | Chain-IT | `private/CHAINIT-EMAIL-TEMPLATE.html` | Chain-IT |
 
-Store user-specific templates and signatures in `private/`, which Git ignores. If an approved template or signature is missing, ask the user for it before preparing the draft.
+Store user-specific templates, signatures, and branding images in `private/`, which Git ignores. If a required private resource is missing, ask the user for it before preparing the draft.
 For Chain-IT, match the verified sending address to the `email` field in `private/signature.json`. Keep real mailbox addresses in private settings, not in this skill.
 
 These defaults apply to every new email, reply, forward, and draft update, including short messages without tables.

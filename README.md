@@ -134,7 +134,7 @@ email-manager/instructions/
 email-manager/invoices/
 ```
 
-Store user-specific email templates and signatures in `email-authoring/private/`. New clones do not include these files.
+Store user-specific email templates, signatures, and branding images in `email-authoring/private/`. New clones do not include these files.
 
 Before committing, it is still worth checking what Git will publish:
 
