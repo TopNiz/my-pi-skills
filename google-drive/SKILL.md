@@ -8,11 +8,11 @@ compatibility: Python 3.10 or newer with the dependencies in pyproject.toml
 
 ## Configuration and portability
 
-This skill is not tied to a company, user, operating system, or credential store. Each installation supplies its own local configuration and credentials. Never use an account merely because it appears in an example.
+Each installation supplies its own local configuration, workspace rules, and credentials. Never use an account merely because it appears in an example.
 
 1. Copy `config.json` to `config.local.json` only when the local configuration does not already exist.
-2. Set `default_account` to a configured primary Google account address.
-3. Add each permitted primary account address under `accounts`. Account addresses are case-insensitive; use lowercase configuration keys.
+2. Add each permitted primary Google address under `accounts`. Use lowercase configuration keys.
+3. Under each account, set `workspace_roots` to the project directories that select it. Use absolute paths or `~/` paths. Add `restrict_to_workspace_roots: true` to block the account outside those directories, even if it is named explicitly. Without this setting, the account can be named explicitly outside its mapped projects. An account with no roots is never selected automatically.
 4. Store this skill's desktop Google OAuth client JSON at `accounts.drive/credentials.drive.json` and set `oauth_client_file` accordingly. The same Google OAuth app may serve Gmail and Drive, but keep a separate client JSON copy inside this skill folder. Never share another skill's account authorization files. An account entry can select a different client file stored inside this skill folder.
 5. Keep `credentials_dir` set to `./accounts.drive`. Relative paths resolve against this skill directory. Each installation supplies and protects its own local files.
 6. Install the dependencies with `uv sync` in this skill directory only with explicit user permission. Alternatively, set `python_runtime` in the local configuration to an existing virtual environment's Python executable with the required dependencies. The script does not install packages automatically.
@@ -22,12 +22,15 @@ Example local configuration:
 
 ```json
 {
-  "default_account": "person@example.com",
   "credentials_dir": "./accounts.drive",
   "oauth_client_file": "./accounts.drive/credentials.drive.json",
   "accounts": {
-    "person@example.com": {},
+    "person@example.com": {
+      "workspace_roots": ["~/projects/example"],
+      "restrict_to_workspace_roots": true
+    },
     "person@another-company.example": {
+      "workspace_roots": ["~/projects/another-company"],
       "oauth_client_file": "./accounts.drive/second-client.json"
     }
   }
@@ -55,14 +58,21 @@ Each Drive account receives its own separate authorization in `accounts.drive/<p
 
 ## Authorization and account selection
 
-Run `scripts/drive.py` with Python 3. Resolve the script path against this skill directory. Put `--account` before the command:
+Run the script from the actual project workspace. Resolve the script path against this skill directory. The script compares the real working directory to the configured project roots, resolving symlinks. A root matches only itself and its descendants. Do not change directories to bypass a restriction.
+
+1. Run `resolve-account` without an account to see whether exactly one configured account matches the workspace. This check does not contact Google. Do not choose an account from the Drive folder name, a previous session, or a legacy `default_account` setting.
+2. If there is no unique match and the user has not named an eligible account, ask which account to use. If the user names an account that conflicts with a workspace match, confirm the intended account before making a Drive request. Reject accounts restricted to other workspaces. Never try another account after a failed request without user approval.
+3. Pass the selected account explicitly with `--account` before every Drive command, including status checks, dry runs, and writes. Verify the selected account with `status` before continuing. The script blocks an unknown or out-of-scope account rather than falling back.
+
+Examples (run from the project directory):
 
 ```bash
-python3 scripts/drive.py --account person@example.com authorize
-python3 scripts/drive.py --account person@example.com status
+python3 /path/to/skill/scripts/drive.py resolve-account
+python3 /path/to/skill/scripts/drive.py --account "$ACCOUNT" status
+python3 /path/to/skill/scripts/drive.py --account "$ACCOUNT" authorize
 ```
 
-Omit `--account` to use the configured default. An unknown account fails instead of falling back to another account.
+Use `authorize` only if a new authorization is needed and the user has approved it.
 
 Authorization opens the system browser and waits up to five minutes for approval. It never prints the authorization URL, callback URL, codes, or credentials. Select the requested account and approve the Drive permission. The Drive API verifies the primary account before saving authorization and before each operation. An account mismatch stops the operation. A stored authorization is never silently replaced; replacement requires a separate, approved credential-management workflow.
 
@@ -70,16 +80,16 @@ The access credential refreshes in memory when needed. The initial refresh crede
 
 ## Read operations
 
-The following examples use the configured default account. Add `--account <configured-primary-address>` before any command to select another account.
+In these examples, `"$ACCOUNT"` is the primary address selected under the workspace rules above.
 
 ```bash
-python3 scripts/drive.py list
-python3 scripts/drive.py list --parent FOLDER_ID --limit 50
-python3 scripts/drive.py list --parent FOLDER_ID --limit 1000
-python3 scripts/drive.py list --trash
-python3 scripts/drive.py info FILE_ID
-python3 scripts/drive.py download FILE_ID --out /explicitly/approved/path
-python3 scripts/drive.py export FILE_ID --mime application/pdf --out /explicitly/approved/path.pdf
+python3 scripts/drive.py --account "$ACCOUNT" list
+python3 scripts/drive.py --account "$ACCOUNT" list --parent FOLDER_ID --limit 50
+python3 scripts/drive.py --account "$ACCOUNT" list --parent FOLDER_ID --limit 1000
+python3 scripts/drive.py --account "$ACCOUNT" list --trash
+python3 scripts/drive.py --account "$ACCOUNT" info FILE_ID
+python3 scripts/drive.py --account "$ACCOUNT" download FILE_ID --out /explicitly/approved/path
+python3 scripts/drive.py --account "$ACCOUNT" export FILE_ID --mime application/pdf --out /explicitly/approved/path.pdf
 ```
 
 Lists fetch pages internally, with a limit of 50 items by default and at most 1,000 per call. `has_more: true` means the output is incomplete. Do not describe such output as a complete folder listing. Pagination cursors remain in memory and are not printed. Ask before adding a larger or persistent listing workflow.
@@ -92,11 +102,11 @@ All remote write commands default to a dry run. A dry run may read metadata, but
 
 ```bash
 # Dry-run examples:
-python3 scripts/drive.py mkdir "Folder name" --parent FOLDER_ID
-python3 scripts/drive.py upload /approved/local/file.pdf --parent FOLDER_ID
-python3 scripts/drive.py update FILE_ID /approved/local/replacement.pdf
-python3 scripts/drive.py rename FILE_ID "New name"
-python3 scripts/drive.py move FILE_ID --parent DESTINATION_FOLDER_ID
+python3 scripts/drive.py --account "$ACCOUNT" mkdir "Folder name" --parent FOLDER_ID
+python3 scripts/drive.py --account "$ACCOUNT" upload /approved/local/file.pdf --parent FOLDER_ID
+python3 scripts/drive.py --account "$ACCOUNT" update FILE_ID /approved/local/replacement.pdf
+python3 scripts/drive.py --account "$ACCOUNT" rename FILE_ID "New name"
+python3 scripts/drive.py --account "$ACCOUNT" move FILE_ID --parent DESTINATION_FOLDER_ID
 
 # After explicit user approval, add both flags:
 # --execute --confirm-account <selected-primary-address>
@@ -118,10 +128,10 @@ The script supports ordinary file-content updates and Drive metadata changes. It
 7. Restore only explicitly identified and approved items with `trashed: false`.
 
 ```bash
-python3 scripts/drive.py trash FILE_ID
-python3 scripts/drive.py trash FILE_ID --execute --confirm-account person@example.com --confirm-id FILE_ID
-python3 scripts/drive.py restore FILE_ID
-python3 scripts/drive.py restore FILE_ID --execute --confirm-account person@example.com --confirm-id FILE_ID
+python3 scripts/drive.py --account "$ACCOUNT" trash FILE_ID
+python3 scripts/drive.py --account "$ACCOUNT" trash FILE_ID --execute --confirm-account "$ACCOUNT" --confirm-id FILE_ID
+python3 scripts/drive.py --account "$ACCOUNT" restore FILE_ID
+python3 scripts/drive.py --account "$ACCOUNT" restore FILE_ID --execute --confirm-account "$ACCOUNT" --confirm-id FILE_ID
 ```
 
 There is no permanent-delete command or empty-Trash command. The HTTP adapter rejects all DELETE requests. Do not bypass this adapter with another client. Google normally permanently deletes items after 30 days in Trash; moving to Trash is not indefinite retention. Shared-drive permissions and retention rules can differ.

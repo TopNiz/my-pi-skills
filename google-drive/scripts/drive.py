@@ -101,14 +101,47 @@ def configured_path(value):
     return path
 
 
+def account_for_workspace(requested, workspace):
+    accounts = CONFIG.get("accounts", {})
+    if not isinstance(accounts, dict) or not accounts:
+        raise SafeError("Configure at least one primary Google account in config.local.json.")
+    workspace = workspace.resolve()
+    candidates = set()
+    restricted = set()
+    for address, settings in accounts.items():
+        if (not re.fullmatch(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", address)
+                or not isinstance(settings, dict)):
+            raise SafeError("Use lowercase primary Google addresses and account settings objects in config.local.json.")
+        roots = settings.get("workspace_roots", [])
+        restrict = settings.get("restrict_to_workspace_roots", False)
+        if (not isinstance(roots, list) or not isinstance(restrict, bool)
+                or (restrict and not roots)):
+            raise SafeError("Configure workspace_roots as a list and restrict_to_workspace_roots as a boolean. Restricted accounts need at least one root.")
+        resolved_roots = []
+        for value in roots:
+            if not isinstance(value, str) or not Path(value).expanduser().is_absolute():
+                raise SafeError("Workspace roots must be absolute paths. Home-directory expansion is supported.")
+            resolved_roots.append(Path(value).expanduser().resolve())
+        if any(workspace.is_relative_to(root) for root in resolved_roots):
+            candidates.add(address)
+        elif restrict:
+            restricted.add(address)
+
+    if requested is not None:
+        account = requested.casefold()
+        if account not in accounts:
+            raise SafeError("The selected account is not configured. No fallback account was used.")
+        if account in restricted:
+            raise SafeError("The selected account is not allowed in this project workspace.")
+        return account
+    if len(candidates) != 1:
+        raise SafeError("This workspace does not select exactly one Drive account. Ask the user which account to use and pass --account.")
+    return candidates.pop()
+
+
 def select_account(requested):
     global ACCOUNT, TOKEN_FILE
-    account = requested or CONFIG.get("default_account")
-    if not isinstance(account, str) or not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", account):
-        raise SafeError("Configure a primary Google account address in config.local.json.")
-    account = account.casefold()
-    if account not in CONFIG.get("accounts", {}):
-        raise SafeError("The selected account is not configured. No fallback account was used.")
+    account = account_for_workspace(requested, Path.cwd())
     if not CONFIG.get("credentials_dir"):
         raise SafeError("Configure a private credentials_dir before authorization.")
     ACCOUNT = account
@@ -297,8 +330,9 @@ def write_operation(session, args):
 
 def parser():
     main = argparse.ArgumentParser(description=__doc__)
-    main.add_argument("--account", help="Configured primary Google account address")
+    main.add_argument("--account", help="Configured primary Google account address. Required if the workspace has no unique match.")
     commands = main.add_subparsers(dest="command", required=True)
+    commands.add_parser("resolve-account", help="Check account selection from the project directory without contacting Google.")
     commands.add_parser("authorize")
     commands.add_parser("status")
     listing = commands.add_parser("list")
@@ -334,6 +368,9 @@ def parser():
 def main():
     os.umask(0o077)
     args = parser().parse_args()
+    if args.command == "resolve-account":
+        emit({"account": account_for_workspace(args.account, Path.cwd())})
+        return
     select_account(args.account)
     if args.command == "authorize":
         authorize()

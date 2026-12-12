@@ -1,8 +1,10 @@
 {
-  "default_account": "person@example.com",
   "credentials_dir": "./accounts.drive",
   "oauth_client_file": "./accounts.drive/credentials.drive.json",
   "accounts": {
-    "person@example.com": {}
+    "person@example.com": {
+      "workspace_roots": ["~/projects/example"],
+      "restrict_to_workspace_roots": true
+    }
   }
 }
