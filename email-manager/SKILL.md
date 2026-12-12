@@ -54,6 +54,7 @@ export PI_EMAIL_MANAGER_ACCOUNT=user@example.com
 ```
 
 Python callers can use `get_service(account="user@example.com")`.
+Replace `user@example.com` with the primary address of your configured Gmail account.
 No selection preserves the original mailbox as the default. An unknown account
 fails instead of falling back to another mailbox. The service verifies the primary
 mailbox address before returning an explicitly selected account.
@@ -242,9 +243,9 @@ resolves the mailbox via `users.getProfile(userId="me")`, which returns the
 that merely delivers to the same inbox.
 
 > ⚠️ **Aliases are the same mailbox but not the same address.** If
-> `user@example.com` is a send-as alias of the account whose primary
-> is `user@example.com`, mail to either lands in the one inbox, yet the API
-> only ever reports `user@example.com`. So:
+> `alias@example.org` is a send-as alias of the account whose primary address
+> is `user@example.com`, mail to either address lands in the same inbox. The API
+> reports only `user@example.com` as the account. So:
 > - Take the account label from the `"account"` field of the `fetch_emails.py`
 >   JSON output. Never infer it from a message's `To:`/`Cc:` header, a reply-to,
 >   or a newsletter's unsubscribe URL — those show whichever alias the sender used.
@@ -301,11 +302,10 @@ python3 scripts/fetch_emails.py scripts/config.json > /tmp/emails.json
 Read the fetched emails and categorize each one. Use the taxonomy from `references/CATEGORIES.md`.
 
 **Use the mailbox address from the JSON, not from the messages.** Each account entry in the
-output carries an `"account"` field (e.g. `"account": "user@example.com"`) — that is
+output carries an `"account"` field (for example, `"account": "user@example.com"`). That is
 the Google primary address. Render it in the headers below verbatim. Do **not** use the
-address seen in a message's `To:`/`Cc:` header or a newsletter's unsubscribe link: those may
-show a send-as alias of the same mailbox (e.g. `user@example.com`) and will
-misreport the account.
+address in a message's `To:`/`Cc:` header or a newsletter's unsubscribe link. Those fields may
+show a send-as alias of the same mailbox (for example, `alias@example.org`).
 
 **Categorization guidelines:**
 
@@ -362,9 +362,10 @@ For every email draft, reply, forward, or draft update, load **[email-authoring]
 
 1. **Read the layout references:** `../email-authoring/references/EMAIL-TEMPLATES.md` and `../email-authoring/references/STYLE-GUIDE.md`. The latter now contains signatures and layout rules only.
 2. **Always apply the sending account's own template:**
-   - `user@example.com`: `references/LONGHORNIP-EMAIL-TEMPLATE.html` and the Longhorn IP signature.
-   - `user@example.com`: `references/CHAINIT-EMAIL-TEMPLATE.html` and the Chain-IT signature. Embed `references/chainit-web-logo.png` in the HTML related branch with `Content-ID: <chainit-web-logo>`.
-   - These defaults apply even to short replies without tables. Do not use a generic HTML fallback, the other account's branding, or the Chain-IT signature configuration for Longhorn IP.
+   - Use the verified sending account and the template mapping in the email-authoring skill. Do not put real mailbox addresses in shared documentation.
+   - For the configured Longhorn IP account, use `references/LONGHORNIP-EMAIL-TEMPLATE.html` and the Longhorn IP signature.
+   - For the configured Chain-IT account, use `references/CHAINIT-EMAIL-TEMPLATE.html` and the Chain-IT signature. Embed `references/chainit-web-logo.png` in the HTML related branch with `Content-ID: <chainit-web-logo>`.
+   - These defaults apply even to short replies without tables. Do not use a generic HTML fallback, another account's branding, or the Chain-IT signature configuration for Longhorn IP.
    - Read the selected HTML template in full. Only an explicit user layout request or the dedicated miXYtes context below overrides these defaults.
 3. **No expression-style system:** Do not read contact profiles, imitate sent messages, infer tone from contact categories, run style-learning scripts, or save expression profiles. Do not require alternative phrasings or a fixed greeting, language, or sign-off. Use the content and wording requested by the user.
 4. **Preserve dedicated miXYtes presentation:** For user-identified miXYtes emails, use `references/MIXYTES-EMAIL-TEMPLATE.html` and `references/MIXYTES-SIGNATURE.md`. Preserve the centered 600px top bar, logo, and linked inline SVG social icons, without the menu or phone button. The signature intentionally omits an email address.
