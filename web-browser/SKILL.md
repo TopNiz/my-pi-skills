@@ -1,7 +1,7 @@
 ---
 name: web-browser
 description: Navigate the web, browse pages, search, extract content, and fill forms using a headless browser (Playwright). Also supports web testing and debugging.
-allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*) Bash(ps:*) Bash(kill:*) Bash(python3:*)
+allowed-tools: Bash(playwright-cli:*) Bash(npx:*) Bash(npm:*) Bash(Xvfb:*) Bash(setsid:*) Bash(xvfb-run:*) Bash(ps:*) Bash(kill:*) Bash(python3:*)
 ---
 
 # Web Browser (playwright-cli)
@@ -55,6 +55,33 @@ playwright-cli -s=workspace-browser open --headed \
 ```
 
 Never print saved storage-state, cookies, localStorage, or profile contents; they may contain secrets.
+
+## Private Rocket.Chat bot runtime
+
+This section applies only to the Linux service account of the private Rocket.Chat admin bot.
+
+- Run browser commands from `/var/lib/rocket-admin-pi/workspace`.
+- `playwright-cli` is not a global command in this runtime. Replace every `playwright-cli` command in this skill with `npx --no-install playwright-cli`. The package is pinned in the local `node_modules`; do not let `npx` download or install a different version.
+- The runtime has no physical display. Keep the headed rule. Reuse one virtual display for the whole browser session.
+
+1. Before the first headed command, start Xvfb if display `:99` does not exist:
+
+```bash
+if [ ! -e /tmp/.X11-unix/X99 ]; then
+  setsid Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp </dev/null >/tmp/rocket-admin-pi-xvfb.log 2>&1 &
+  sleep 1
+fi
+```
+
+2. Set `DISPLAY=:99` on every browser command for this session:
+
+```bash
+DISPLAY=:99 npx --no-install playwright-cli -s=workspace-browser snapshot
+DISPLAY=:99 npx --no-install playwright-cli -s=workspace-browser open --headed \
+  --profile="$PWD/.playwright/profiles/workspace-browser" https://example.com
+```
+
+3. Reuse display `:99` for all commands in the session. Do not use `xvfb-run` separately for each command of a persistent session, because a short-lived Xvfb can terminate the browser display between commands.
 
 ## Quick start
 
